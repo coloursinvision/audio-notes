@@ -1,0 +1,25 @@
+name: Qdrant keepalive
+
+# Pings the Qdrant Cloud cluster daily so the free tier's
+# inactivity timer resets and the cluster is not suspended.
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # daily at 06:17 UTC
+  workflow_dispatch: # allows manual runs from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Qdrant cluster
+        run: |
+          status=$(curl -sS -o response.json -w "%{http_code}" \
+            -H "api-key: ${QDRANT_API_KEY}" \
+            "${QDRANT_URL%/}/collections")
+          echo "HTTP status: $status"
+          cat response.json
+          test "$status" = "200"
+        env:
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}

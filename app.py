@@ -7,18 +7,15 @@ from openai import OpenAI
 from qdrant_client import QdrantClient
 from qdrant_client.models import PointStruct, Distance, VectorParams
 
-# 1. LOAD CONFIGURATION:
 # Fallback to empty dict if .env doesn't exist (e.g., on Streamlit Cloud)
 env = dotenv_values(".env")
 
-# 2. SET CONSTANTS
 EMBEDDING_MODEL = "text-embedding-3-large"
 EMBEDDING_DIM = 3072
 AUDIO_TRANSCRIBE_MODEL = "whisper-1"
 QDRANT_COLLECTION_NAME = "notes"
 
 
-# 3. OPENAI CLIENT: Using st.secrets or user input
 def get_openai_client():
     return OpenAI(api_key=st.session_state["openai_api_key"])
 
@@ -35,10 +32,8 @@ def transcribe_audio(audio_bytes):
     return transcript.text
 
 
-# 4. QDRANT CLIENT: Priority given to st.secrets for Cloud deployment
 @st.cache_resource
 def get_qdrant_client():
-    # Use .get() to prevent KeyError if the key is missing in one source
     url = st.secrets.get("qdrant_url") or env.get("qdrant_url")
     api_key = st.secrets.get("QDRANT_API_KEY") or env.get("QDRANT_API_KEY")
 
@@ -106,12 +101,9 @@ def list_notes_from_db(query=None):
         return [{"text": n.payload["text"], "score": n.score} for n in notes]
 
 
-# 5. MAIN PAGE CONFIG
 st.set_page_config(page_title="Audio Notes", layout="centered")
 
-# 6. OPENAI KEY HANDLING: Priority to st.secrets
 if not st.session_state.get("openai_api_key"):
-    # Try Cloud secrets first, then local env, then user prompt
     potential_key = st.secrets.get("OPENAI_API_KEY") or env.get("OPENAI_API_KEY")
     if potential_key:
         st.session_state["openai_api_key"] = potential_key
@@ -124,12 +116,10 @@ if not st.session_state.get("openai_api_key"):
 if not st.session_state.get("openai_api_key"):
     st.stop()
 
-# 7. SESSION STATE INITIALIZATION
 for key in ["note_audio_bytes_md5", "note_audio_bytes", "note_text", "note_audio_text"]:
     if key not in st.session_state:
         st.session_state[key] = None if "bytes" in key else ""
 
-# 8. UI LAYOUT
 st.title("Audio Notes")
 assure_db_collection_exists()
 
@@ -164,7 +154,7 @@ with add_tab:
 
         if st.session_state["note_text"] and st.button("Save note"):
             add_note_to_db(note_text=st.session_state["note_text"])
-            st.toast("Note saved", icon="🎉")
+            st.toast("Note saved", icon=":material/check_circle:")
 
 with search_tab:
     query = st.text_input("Search notes")

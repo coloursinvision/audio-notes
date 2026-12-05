@@ -1,6 +1,6 @@
-streamlit
-openai
-qdrant-client
-python-dotenv
-pydub
-streamlit-audiorecorder
+streamlit==1.67.0
+openai==3.60.0
+qdrant-client==1.20.0
+python-dotenv==1.2.4
+pydub==0.25.1
+streamlit-audiorecorder==0.0.6

@@ -1,4 +1,4 @@
-# Environment variables — never commit real keys!
+# Environment variables: never commit real keys!
 .env
 
 # Streamlit secrets (local)
@@ -49,6 +49,6 @@ Thumbs.db
 # Logs
 *.log
 
-# Aditional files
-audio_notes_v6.py
-Specyfikacja Specs.md
+# Claude Code local files
+.claude/settings.local.json
+CLAUDE.local.md
